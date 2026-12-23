@@ -8,6 +8,7 @@ import (
 	mrand "math/rand"
 	"os"
 	"os/signal"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -41,10 +42,16 @@ func Start(ctx context.Context, wg *sync.WaitGroup, c config.Config) error {
 			return errors.Wrap(err, "decode payload error")
 		}
 
+		region, err := parseRegion(c.Region)
+		if err != nil {
+			return errors.Wrap(err, "parse region error")
+		}
+
 		sim := simulation{
 			ctx:                  ctx,
 			wg:                   wg,
 			tenantID:             c.TenantID,
+			region:               region,
 			deviceCount:          c.Device.Count,
 			activationTime:       c.ActivationTime,
 			uplinkInterval:       c.Device.UplinkInterval,
@@ -71,6 +78,7 @@ type simulation struct {
 	ctx             context.Context
 	wg              *sync.WaitGroup
 	tenantID        string
+	region          common.Region
 	deviceCount     int
 	gatewayMinCount int
 	gatewayMaxCount int
@@ -323,7 +331,7 @@ func (s *simulation) setupDeviceProfile() error {
 			MacVersion:        common.MacVersion_LORAWAN_1_0_3,
 			RegParamsRevision: common.RegParamsRevision_B,
 			SupportsOtaa:      true,
-			Region:            common.Region_EU868,
+			Region:            s.region,
 			AdrAlgorithmId:    "default",
 		},
 	})
@@ -485,4 +493,19 @@ func (s *simulation) tearDownApplicationIntegration() error {
 	}
 
 	return nil
+}
+
+// parseRegion parses the given region name (e.g. "eu868", "as923") into a
+// common.Region. When empty, it defaults to EU868.
+func parseRegion(name string) (common.Region, error) {
+	if name == "" {
+		return common.Region_EU868, nil
+	}
+
+	v, ok := common.Region_value[strings.ToUpper(name)]
+	if !ok {
+		return 0, fmt.Errorf("unknown region: %s", name)
+	}
+
+	return common.Region(v), nil
 }

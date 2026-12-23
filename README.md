@@ -104,6 +104,12 @@ log_level=4
 # It is recommended to create a new tenant for simulations.
 tenant_id="PUT_YOUR_TENANT_ID_HERE"
 
+# Region.
+#
+# Region of the device-profile (e.g. "eu868", "as923"). The frequency and
+# MQTT topic templates must match this region. Defaults to "eu868".
+region="eu868"
+
 # Duration.
 #
 # This defines the duration of the simulation. If set to '0s', the simulation

@@ -41,6 +41,7 @@ type Config struct {
 
 	Simulator []struct {
 		TenantID       string        `mapstructure:"tenant_id"`
+		Region         string        `mapstructure:"region"`
 		Duration       time.Duration `mapstructure:"duration"`
 		ActivationTime time.Duration `mapstructure:"activation_time"`
 

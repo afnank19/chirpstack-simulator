@@ -82,28 +82,34 @@ const configTemplate = `[general]
 # # Tenant ID.
 # #
 # # It is recommended to create a new tenant in ChirpStack.
-# tenant_id="1f32476e-a112-4f00-bcc7-4aab4bfefa1d"
+# tenant_id="490b18cb-d1e2-4dd5-bfde-aeea01f84133"
+#
+# # Region.
+# #
+# # Region of the device-profile (e.g. "eu868", "as923"). The frequency and
+# # MQTT topic templates must match this region. Defaults to "eu868".
+# region="as923"
 #
 # # Duration.
 # #
 # # This defines the duration of the simulation. If set to '0s', the simulation
 # # will run until terminated. This includes the activation time.
-# duration="5m"
+# duration="2m"
 #
 # # Activation time.
 # #
 # # This is the time that the simulator takes to activate the devices. This
 # # value must be less than the simulator duration.
-# activation_time="1m"
+# activation_time="20s"
 #
 #   # Device configuration.
 #   [simulator.device]
 #
 #   # Number of devices to simulate.
-#   count=1000
+#   count=10
 #
 #   # Uplink interval.
-#   uplink_interval="5m"
+#   uplink_interval="10s"
 #
 #   # FPort.
 #   f_port=10
@@ -112,31 +118,32 @@ const configTemplate = `[general]
 #   payload="010203"
 #
 #   # Frequency (Hz).
-#   frequency=868100000
+#   frequency=923200000
 #
 #   # Bandwidth (Hz).
 #   bandwidth=125000
 #
 #   # Spreading-factor.
-#   spreading_factor=7
+#   spreading_factor=10
 #
 #   # Gateway configuration.
 #   [simulator.gateway]
 #
 #   # Event topic template.
-#   event_topic_template="eu868/{{ "gateway/{{ .GatewayID }}/event/{{ .Event }}" }}"
+#   event_topic_template="as923/{{ "gateway/{{ .GatewayID }}/event/{{ .Event }}" }}"
 #
 #   # Command topic template.
-#   command_topic_template="eu868/{{ "gateway/{{ .GatewayID }}/command/{{ .Command }}" }}"
+#   command_topic_template="as923/{{ "gateway/{{ .GatewayID }}/command/{{ .Command }}" }}"
 #
 #   # Min number of receiving gateways.
-#   min_count=3
+#   min_count=1
 #
 #   # Max number of receiving gateways.
-#   max_count=5
+#   max_count=2
 {{ range $index, $element := .Simulator }}
 [[simulator]]
-service_profile_id="{{ $element.ServiceProfileID }}"
+tenant_id="{{ $element.TenantID }}"
+region="{{ $element.Region }}"
 duration="{{ $element.Duration }}"
 activation_time="{{ $element.ActivationTime }}"
 
